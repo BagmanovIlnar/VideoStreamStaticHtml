@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поток — прямые эфиры и записи</title>
+  <meta name="description" content="Прямые эфиры и записи: разработка, игры, музыка, обучение и спорт. Смотрите бесплатно в браузере.">
+  <meta property="og:title" content="Поток — прямые эфиры и записи">
+  <meta property="og:description" content="Разработка, игры, музыка и обучение — прямо в браузере, без рекламы.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%237c5cff'/><path d='M40 30v40l34-20z' fill='white'/></svg>">
+  <style>
+/* Поток — тёмная тема стриминга. Один акцент, системный шрифт, без библиотек. */
+:root {
+  --bg: #0b0d12; --surface: #141824; --surface-2: #1b2030; --line: #262c3d;
+  --text: #e7e9f0; --muted: #8e94a8;
+  --accent: #7c5cff; --accent-soft: rgba(124, 92, 255, .16); --accent-text: #c9bdff;
+  --live: #ff2d55; --radius: 16px; --shadow: 0 16px 40px rgba(0, 0, 0, .45);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.c-dev { --h: 230 } .c-games { --h: 150 } .c-music { --h: 320 } .c-edu { --h: 40 } .c-sport { --h: 10 }
+
+* { box-sizing: border-box }
+html { color-scheme: dark; scroll-behavior: smooth }
+body { margin: 0; font: 16px/1.55 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased }
+a { color: var(--accent-text); text-decoration: none }
+a:hover { text-decoration: underline }
+img, svg { display: block }
+h1 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.3rem); line-height: 1.06; letter-spacing: -.025em; margin: .3em 0 .5em; font-weight: 800 }
+h1 em { color: var(--accent-text); font-style: normal }
+h2 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.7rem); margin: 0 0 .4em; letter-spacing: -.015em }
+h3 { font-size: 1rem; margin: 0 0 .2em; line-height: 1.35 }
+p { margin: 0 }
+.lead { color: var(--muted); font-size: 1.1rem; max-width: 40em }
+.muted { color: var(--muted); font-size: .9rem }
+.container { max-width: 1200px; margin-inline: auto; padding-inline: 24px }
+.section { margin: 48px 0 64px }
+#app { min-height: 60vh; padding-top: 24px; padding-bottom: 48px; outline: 0 }
+
+/* шапка */
+.skip { position: absolute; left: -999px }
+.skip:focus { left: 16px; top: 12px; z-index: 100; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px }
+.site-header { position: sticky; top: 0; z-index: 10; background: rgba(11, 13, 18, .82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line) }
+.site-header .container { display: flex; align-items: center; gap: 20px; height: 64px }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--text); letter-spacing: -.01em }
+.brand:hover { text-decoration: none }
+.brand-mark { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), #b69cff); clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%, 0 55%) }
+.nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none }
+.nav::-webkit-scrollbar { display: none }
+.nav a { padding: 8px 14px; border-radius: 999px; color: var(--muted); font-weight: 500; white-space: nowrap }
+.nav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none }
+.nav a.active { color: var(--accent-text); background: var(--accent-soft) }
+
+/* кнопки */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent;
+      font: 600 1rem var(--font); color: var(--text); cursor: pointer; text-decoration: none; transition: background .15s, transform .15s, border-color .15s }
+.btn:hover { text-decoration: none; transform: translateY(-1px) }
+.btn:active { transform: translateY(0) }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(124, 92, 255, .3) }
+.btn-primary:hover { background: #6b4bf0 }
+.btn-outline { border-color: var(--line); background: var(--surface) }
+.btn-outline:hover { border-color: var(--accent); background: var(--surface-2) }
+.btn-lg { padding: 14px 26px; border-radius: 14px; font-size: 1.05rem }
+.btn-sm { padding: 8px 14px; font-size: .9rem }
+.btn-block { width: 100% }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 40px 0 8px }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .9rem; color: var(--text) }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--live); margin-right: 6px; box-shadow: 0 0 0 0 rgba(255, 45, 85, .6); animation: pulse 1.6s infinite }
+.pill .live-dot { margin: 0 }
+@keyframes pulse { to { box-shadow: 0 0 0 10px rgba(255, 45, 85, 0) } }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px }
+.hero-stats { display: flex; gap: 32px; list-style: none; padding: 0; margin: 32px 0 0 }
+.hero-stats li { display: grid }
+.hero-stats b { font-size: 1.5rem; letter-spacing: -.02em }
+.hero-stats span { color: var(--muted); font-size: .9rem }
+.hero-card { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
+             background: linear-gradient(135deg, hsl(var(--h) 55% 40%), hsl(calc(var(--h) + 50) 60% 18%)); box-shadow: var(--shadow); color: var(--text) }
+.hero-card:hover { text-decoration: none; border-color: var(--accent) }
+.hero-card .badge { top: 12px; bottom: auto }
+.hero-card-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px; background: linear-gradient(transparent, rgba(0, 0, 0, .9)); display: grid; gap: 6px; justify-items: start }
+.hero-card-body p { color: var(--muted) }
+
+/* карточки */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .2s, border-color .2s }
+.card:hover { transform: translateY(-3px); border-color: var(--accent) }
+.thumb { display: grid; place-items: center; aspect-ratio: 16 / 9; position: relative; color: #fff;
+         background: linear-gradient(135deg, hsl(var(--h) 50% 38%), hsl(calc(var(--h) + 45) 60% 16%)) }
+.thumb::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 14px) }
+.play { width: 52px; height: 52px; fill: #fff; opacity: .85; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); z-index: 1; transition: transform .2s, opacity .2s }
+.thumb:hover .play { transform: scale(1.1); opacity: 1 }
+.badge.date { left: auto; right: 10px; font-weight: 500 }
+.badge { position: absolute; left: 10px; bottom: 10px; z-index: 1; padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, .72); font-size: .8rem; font-weight: 700; letter-spacing: .02em }
+.card-body { display: flex; gap: 12px; padding: 14px 16px 16px }
+.card-body > div { min-width: 0 }
+.card-body h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.ava { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: .8rem; font-weight: 700; color: #fff;
+       background: linear-gradient(135deg, hsl(var(--h) 60% 55%), hsl(var(--h) 60% 35%)) }
+.ava.sm { width: 26px; height: 26px; font-size: .65rem; margin-right: 8px; vertical-align: middle }
+.cat { color: var(--muted); font-size: .9rem }
+.cat:hover { color: var(--accent-text) }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px }
+.section-head h1 { margin-bottom: .2em }
+.link { font-weight: 600; white-space: nowrap }
+.empty { padding: 32px; text-align: center; color: var(--muted); background: var(--surface); border-radius: var(--radius) }
+
+/* каталог: чипы */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px }
+.chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 500 }
+.chip:hover { color: var(--text); border-color: hsl(var(--h, 220) 60% 60%); text-decoration: none }
+.chip.active { color: #fff; border-color: transparent; background: linear-gradient(135deg, hsl(var(--h, 250) 60% 55%), hsl(var(--h, 250) 60% 40%)) }
+
+/* расписание */
+.day { margin-bottom: 36px }
+.table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden }
+.table th { text-align: left; padding: 12px 16px; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2) }
+.table td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: middle }
+.table tbody tr { border-left: 3px solid hsl(var(--h) 60% 50%) }
+.table .time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+
+/* тарифы */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start }
+.plan { position: relative; display: grid; gap: 16px; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px }
+.plan.hot { border-color: var(--accent); box-shadow: 0 20px 50px rgba(124, 92, 255, .25) }
+.hot-badge { position: absolute; top: -12px; left: 28px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em }
+.price { display: flex; align-items: baseline; gap: 8px }
+.price b { font-size: 2.2rem; letter-spacing: -.03em }
+.price span { color: var(--muted) }
+.plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px }
+.plan li::before { content: "✓"; color: var(--accent-text); font-weight: 800; margin-right: 10px }
+
+/* 404 и подвал */
+.empty-page { text-align: center; padding: 64px 0 }
+.empty-page .code { font-size: 5rem; font-weight: 800; line-height: 1; color: var(--accent); letter-spacing: -.04em }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem }
+.site-footer .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 24px }
+.footer-nav { display: flex; gap: 20px }
+.footer-nav a { color: var(--muted) }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 28px }
+  .plans { grid-template-columns: 1fr }
+  .header-cta { display: none }
+  .site-header .container { gap: 12px }
+  .table th:nth-child(4), .table td:nth-child(4) { display: none }
+}
+@media (max-width: 520px) {
+  .hero-stats { gap: 20px }
+  .cta-row { flex-direction: column }
+  .cta-row .btn { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } html { scroll-behavior: auto } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#app">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Поток</a>
+      <nav class="nav" aria-label="Основное меню">
+        <a href="/">Главное</a>
+        <a href="/live">Трансляции</a>
+        <a href="/catalog">Каталог</a>
+        <a href="/schedule">Расписание</a>
+        <a href="/pricing">Тарифы</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="/pricing">Смотреть бесплатно</a>
+    </div>
+  </header>
+
+  <main id="app" class="container" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 Поток · прямые эфиры и записи</span>
+      <nav class="footer-nav" aria-label="Меню в подвале">
+        <a href="/catalog">Каталог</a>
+        <a href="/schedule">Расписание</a>
+        <a href="/pricing">Тарифы</a>
+      </nav>
+    </div>
+  </footer>
+<script>
+// Поток — одностраничный сайт на чистом JS. Роутинг через History API: pushState при клике по <a>, popstate при «назад/вперёд».
+// Открытие двойным кликом (file://): pushState там запрещён — роутер автоматически переключается на #/live (hashchange).
+// На статическом хостинге прямое открытие /live требует отката на index.html:
+//   GitHub Pages → `cp index.html 404.html`; nginx → `try_files $uri /index.html;`; локально → `python3 -m http.server`.
+// Проверка логики: sed -n '/^<script>$/,/^<\/script>$/p' index.html | sed '1d;$d' | node
+
+const SITE = 'Поток';
+const CATS = { dev: 'Разработка', games: 'Игры', music: 'Музыка', edu: 'Обучение', sport: 'Спорт' };
+
+const LIVE = [
+  { ch: 'Марина Код',    cat: 'dev',   title: 'Пишем SQL-движок с нуля — часть 14',       viewers: '2 340' },
+  { ch: 'Grisha Plays',  cat: 'games', title: 'Dark Souls 3 — босс-раш без щита',          viewers: '18 900' },
+  { ch: 'Lo-Fi Студия',  cat: 'music', title: 'Ночной лофай-сет с винила',                 viewers: '1 120' },
+  { ch: 'Анна Python',   cat: 'dev',   title: 'Код-ревью подписчиков',                     viewers: '980' },
+  { ch: 'Шахматный Клуб', cat: 'edu',  title: 'Разбор партий кандидатов в мастера',        viewers: '640' },
+  { ch: 'Спорт Today',   cat: 'sport', title: 'Пресс-конференция перед финалом',           viewers: '3 410' },
+];
+
+const VOD = [
+  { ch: 'Марина Код',     cat: 'dev',   title: 'Делаем свой язык программирования за 3 часа',          dur: '3:02:11', views: '42 тыс',  date: '12 мая' },
+  { ch: 'Марина Код',     cat: 'dev',   title: 'SQL-движок с нуля — часть 14: индексы и B-дерево',     dur: '1:48:30', views: '18 тыс',  date: '10 мая' },
+  { ch: 'Анна Python',    cat: 'dev',   title: 'Код-ревью подписчиков: типичные ошибки',                dur: '2:15:07', views: '9 тыс',   date: '8 мая' },
+  { ch: 'Grisha Plays',   cat: 'games', title: 'Dark Souls 3 — босс-раш без щита',                     dur: '4:22:48', views: '120 тыс', date: '11 мая' },
+  { ch: 'Grisha Plays',   cat: 'games', title: 'Elden Ring — все концовки за один стрим',              dur: '6:01:20', views: '210 тыс', date: '5 мая' },
+  { ch: 'Grisha Plays',   cat: 'games', title: 'Стрим с зрителями: Hades 2, 40 попыток',               dur: '3:40:12', views: '64 тыс',  date: '3 мая' },
+  { ch: 'Lo-Fi Студия',   cat: 'music', title: 'Ночной лофай-сет с винила',                            dur: '2:00:00', views: '35 тыс',  date: '9 мая' },
+  { ch: 'Lo-Fi Студия',   cat: 'music', title: 'Живой сет: синтвейвы 80-х',                            dur: '1:30:45', views: '22 тыс',  date: '1 мая' },
+  { ch: 'Шахматный Клуб', cat: 'edu',   title: 'Разбор партий кандидатов в мастера',                    dur: '1:12:33', views: '7 тыс',   date: '7 мая' },
+  { ch: 'Анна Python',    cat: 'edu',   title: 'Как читать чужой код и не сойти с ума',                  dur: '0:58:19', views: '15 тыс',  date: '29 апр' },
+  { ch: 'Спорт Today',    cat: 'sport', title: 'Пресс-конференция перед финалом лиги',                  dur: '0:45:00', views: '11 тыс',  date: '6 мая' },
+  { ch: 'Спорт Today',    cat: 'sport', title: 'Лучшие моменты сезона: топ-20',                         dur: '0:24:10', views: '88 тыс',  date: '2 мая' },
+];
+
+const SCHEDULE = [
+  ['Сегодня', [
+    ['19:00', 'dev',   'Марина Код',     'Пишем SQL-движок с нуля — часть 15'],
+    ['20:30', 'games', 'Grisha Plays',   'Elden Ring: DLC — первый проход'],
+    ['22:00', 'music', 'Lo-Fi Студия',   'Ночной сет: винил и саксофон'],
+  ]],
+  ['Завтра', [
+    ['18:00', 'edu',   'Анна Python',    'Код-ревью подписчиков: разбор 10 проектов'],
+    ['21:00', 'sport', 'Спорт Today',    'Финал лиги — прямая трансляция'],
+  ]],
+  ['Суббота', [
+    ['12:00', 'edu',   'Шахматный Клуб', 'Блиц-марафон с гроссмейстером'],
+    ['17:00', 'games', 'Grisha Plays',   'Совместное прохождение со зрителями'],
+    ['20:00', 'music', 'Lo-Fi Студия',   'Живой сет: синтвейвы 80-х'],
+  ]],
+];
+
+const PLANS = [
+  { name: 'Бесплатный', price: '0 ₽', note: 'навсегда',        feats: ['Эфиры в 720p', 'Каталог записей', 'Регистрация не нужна'] },
+  { name: 'Плюс',       price: '299 ₽', note: 'в месяц',       feats: ['Эфиры в 1080p', 'Записи без ограничений', 'Без рекламы', 'Чат и уведомления о эфирах'], hot: true },
+  { name: 'Премиум',    price: '699 ₽', note: 'в месяц',       feats: ['Всё из «Плюс»', '4K и 60 fps', 'Скачивание записей', 'Ранний доступ к эфирам'] },
+];
+
+// ---- утилиты ------------------------------------------------------------------------------------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+//plural: 1 запись, 2 записи, 5 записей, 21 запись
+const plural = (n, one, few, many) => { n %= 100; if (n > 19 || n < 5) n %= 10; return n === 1 ? one : n >= 2 && n <= 4 ? few : many; };
+
+// ---- шаблоны ------------------------------------------------------------------------------------
+const star = '<i class="live-dot" aria-hidden="true"></i>LIVE';
+
+function card(v, live) {
+  return `<article class="card c-${v.cat}">
+    <a class="thumb" href="${live ? '/live' : '/catalog'}" aria-label="${esc(v.title)}">
+      <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <span class="badge">${live ? star : v.dur}</span>${live ? '' : `<span class="badge date">${v.date}</span>`}
+    </a>
+    <div class="card-body">
+      <span class="ava c-${v.cat}" aria-hidden="true">${initials(v.ch)}</span>
+      <div>
+        <h3>${esc(v.title)}</h3>
+        <p>${esc(v.ch)} · <a class="cat" href="/catalog?cat=${v.cat}">${CATS[v.cat]}</a></p>
+        <p class="muted">${live ? v.viewers + ' ' + plural(+v.viewers.replace(/\D/g, ''), 'зритель', 'зрителя', 'зрителей') : v.views + ' просмотров'}</p>
+      </div>
+    </div>
+  </article>`;
+}
+
+const grid = (items, live) => `<div class="grid">${items.map(v => card(v, live)).join('')}</div>`;
+const head = (title, sub, right = '') => `<div class="section-head"><div><h1>${title}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}</div>${right}</div>`;
+
+const pages = {
+  '/': {
+    title: `${SITE} — прямые эфиры и записи`,
+    render: () => {
+      const now = LIVE[1];
+      return `
+      <section class="hero">
+        <div>
+          <p class="pill"><i class="live-dot" aria-hidden="true"></i>Сейчас в эфире: ${now.viewers} зрителей</p>
+          <h1>Смотрите эфиры и записи <em>без рекламы</em></h1>
+          <p class="lead">Разработка, игры, музыка, обучение и спорт — прямо в браузере. Бесплатно, регистрация за 30 секунд.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="/live">Смотреть эфиры</a>
+            <a class="btn btn-outline btn-lg" href="/catalog">Каталог записей</a>
+          </div>
+          <ul class="hero-stats">
+            <li><b>120+</b><span>каналов</span></li>
+            <li><b>3 400</b><span>записей</span></li>
+            <li><b>24/7</b><span>в эфире</span></li>
+          </ul>
+        </div>
+        <a class="hero-card c-games" href="/live">
+          <span class="badge">${star}</span>
+          <div class="hero-card-body">
+            <h2>${esc(now.title)}</h2>
+            <p>${esc(now.ch)} · ${now.viewers} зрителей</p>
+            <span class="btn btn-primary">Смотреть</span>
+          </div>
+        </a>
+      </section>
+      <section class="section">${head('Сейчас в эфире', '', '<a class="link" href="/live">Все трансляции →</a>')}${grid(LIVE.slice(0, 3), true)}</section>
+      <section class="section">${head('Популярные записи', '', '<a class="link" href="/catalog">Весь каталог →</a>')}${grid(VOD.slice(0, 6))}</section>`;
+    },
+  },
+
+  '/live': {
+    title: `Трансляции — ${SITE}`,
+    render: () => head('Трансляции', 'Каналы в эфире прямо сейчас.') + grid(LIVE, true),
+  },
+
+  '/catalog': {
+    title: `Каталог записей — ${SITE}`,
+    render: params => {
+      const cat = params.get('cat') in CATS ? params.get('cat') : '';
+      const list = cat ? VOD.filter(v => v.cat === cat) : VOD;
+      const chip = (href, label, on, cls = '') => `<a class="chip ${cls} ${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''} href="${href}">${label}</a>`;
+      return head('Каталог записей', `${list.length} ${plural(list.length, 'запись', 'записи', 'записей')}`)
+        + `<div class="chips" role="group" aria-label="Категории">${chip('/catalog', 'Все', !cat)}`
+        + Object.entries(CATS).map(([k, n]) => chip(`/catalog?cat=${k}`, n, cat === k, 'c-' + k)).join('') + '</div>'
+        + (list.length ? grid(list) : '<p class="empty">Записей в этой категории пока нет.</p>');
+    },
+  },
+
+  '/schedule': {
+    title: `Расписание эфиров — ${SITE}`,
+    render: () => head('Расписание', 'Ближайшие эфиры. Время московское.') + SCHEDULE.map(([day, rows]) => `
+      <section class="day"><h2>${day}</h2>
+      <table class="table"><thead><tr><th>Время</th><th>Канал</th><th>Эфир</th><th>Категория</th></tr></thead>
+      <tbody>${rows.map(([time, cat, ch, title]) => `<tr class="c-${cat}"><td class="time">${time}</td><td><span class="ava sm c-${cat}" aria-hidden="true">${initials(ch)}</span>${esc(ch)}</td><td>${esc(title)}</td><td><a class="cat" href="/catalog?cat=${cat}">${CATS[cat]}</a></td></tr>`).join('')}</tbody>
+      </table></section>`).join(''),
+  },
+
+  '/pricing': {
+    title: `Тарифы — ${SITE}`,
+    render: () => head('Тарифы', 'Начните бесплатно. Подключите «Плюс», когда захотите 1080p и записи без ограничений.')
+      + `<div class="plans">${PLANS.map(p => `
+        <article class="plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="hot-badge">Популярный</span>' : ''}
+          <h2>${p.name}</h2>
+          <p class="price"><b>${p.price}</b> <span>${p.note}</span></p>
+          <ul>${p.feats.map(f => `<li>${f}</li>`).join('')}</ul>
+          <button class="btn ${p.hot ? 'btn-primary' : 'btn-outline'} btn-block" type="button" data-demo>${p.price === '0 ₽' ? 'Начать' : 'Подключить'}</button>
+        </article>`).join('')}</div>`,
+  },
+};
+
+const NOT_FOUND = `<section class="empty-page"><p class="code">404</p><h1>Страница не найдена</h1><p class="lead">Возможно, ссылка устарела или в ней опечатка.</p><a class="btn btn-primary" href="/">На главную</a></section>`;
+
+// ---- роутер -------------------------------------------------------------------------------------
+const normalize = path => path.replace(/\/+$/, '').replace(/\/index\.html$/, '') || '/';
+const resolve = path => pages[normalize(path)] || null;
+
+let app, FILE = false;
+function render(path, search = '') {
+  const page = resolve(path);
+  app.innerHTML = page ? page.render(new URLSearchParams(search)) : NOT_FOUND;
+  document.title = page ? page.title : `Страница не найдена — ${SITE}`;
+  document.querySelectorAll('.nav a').forEach(a => {
+    const on = a.getAttribute('href') === normalize(path);
+    a.classList.toggle('active', on);
+    on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+  app.focus({ preventScroll: true });
+}
+
+const current = () => (FILE ? location.hash.slice(1) : location.pathname + location.search) || '/';
+const go = () => { const [path, search = ''] = current().split('?'); render(path, search); };
+
+function start() {
+  app = document.getElementById('app');
+  FILE = location.protocol === 'file:';    // ponytail: на file:// URL вида #/live вместо /live — если нужен честный путь, открывайте через http
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest('[data-demo]')) { alert('Демо-версия: оплата и регистрация не подключены.'); return; }
+    const a = e.target.closest('a');
+    const url = a && a.getAttribute('href') || '';
+    if (!url.startsWith('/') || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;  // внешние и "#..." — нативно
+    if (url === current()) return;
+    e.preventDefault();
+    if (FILE) location.hash = url;         // → hashchange → go()
+    else { history.pushState(null, '', url); go(); }
+  });
+  window.addEventListener(FILE ? 'hashchange' : 'popstate', go);
+  go();
+}
+
+// ---- self-check: node app.js -------------------------------------------------------------------
+if (typeof document === 'undefined') {
+  const key = p => { const r = resolve(p); return r && Object.keys(pages).find(k => pages[k] === r); };
+  const checks = [
+    key('/'), key('/live/'), key('/index.html'), key('/pricing'), key('/nope'),
+    [plural(1, 'з', 'за', 'зей'), plural(3, 'з', 'за', 'зей'), plural(5, 'з', 'за', 'зей'), plural(21, 'з', 'за', 'зей'), plural(11, 'з', 'за', 'зей')].join(),
+    esc('<b>"x"</b>'), initials('Lo-Fi Студия'),
+  ];
+  const ok = JSON.stringify(checks) === JSON.stringify(['/', '/live', '/', '/pricing', null, 'з,за,зей,з,зей', '&lt;b&gt;&quot;x&quot;&lt;/b&gt;', 'LС']);
+  console.log(ok ? 'ok' : 'FAIL ' + JSON.stringify(checks));
+  if (!ok) process.exit(1);
+} else {
+  start();
+}
+</script>
+</body>
+</html>
